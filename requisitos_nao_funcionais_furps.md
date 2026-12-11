@@ -111,16 +111,3 @@ Os valores marcados com **(proposta)** não vêm do enunciado e devem ser confir
 | Suportabilidade | NF-S01 a NF-S06 |
 | Restrições | NF-D, NF-I, NF-INT, NF-FIS, NF-L |
 
-## 8. Perguntas a fazer ao cliente (clarificações)
-
-Registar aqui a resposta de cada uma (e atualizar os requisitos marcados com **(a confirmar)** / **(proposta)**).
-
-1. Quantos leitores simultâneos se esperam nas horas de maior afluência? Qual o tempo de resposta aceitável?
-2. O catálogo pode ser consultado sem fazer login?
-3. "Computadores" significa versão web, desktop, ou ambas? Há versão mínima de Android e iOS?
-4. Quando começa a contar o prazo de 15 dias: na requisição na app ou no levantamento na biblioteca? Quanto tempo tem o leitor para levantar o livro?
-5. Qual o valor da multa por dia? Existe um limite máximo?
-6. Quanto tempo dura uma reserva antes de expirar?
-7. Ao eliminar a conta, o que acontece se houver empréstimos ativos ou multas por pagar? O histórico fica anonimizado?
-8. Como se regista um leitor: auto-registo ou feito pelo bibliotecário?
-9. Há requisitos de disponibilidade (horário, tempo máximo de indisponibilidade) e de cópias de segurança?
