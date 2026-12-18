@@ -46,3 +46,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Configuração local do Supabase (não enviar para o Git)
+env.json
