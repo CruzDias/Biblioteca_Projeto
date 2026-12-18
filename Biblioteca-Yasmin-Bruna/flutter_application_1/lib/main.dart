@@ -5,6 +5,7 @@ import 'app.dart';
 import 'core/config/app_config.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/data/supabase_auth_repository.dart';
+import 'features/profile/data/supabase_profile_repository.dart';
 import 'features/readers/data/supabase_readers_repository.dart';
 
 Future<void> main() async {
@@ -25,6 +26,7 @@ Future<void> main() async {
     BibliotecaApp(
       authRepository: SupabaseAuthRepository(client),
       readersRepository: SupabaseReadersRepository(client),
+      profileRepository: SupabaseProfileRepository(client),
     ),
   );
 }

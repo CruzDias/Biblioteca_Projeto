@@ -40,6 +40,7 @@ dependencies:
   go_router: ^18.2.0
   material_ui: ^1.13.0
   google_fonts: ^9.0.0
+  image_picker: ^1.2.4
 
 dev_dependencies:
   flutter_test:

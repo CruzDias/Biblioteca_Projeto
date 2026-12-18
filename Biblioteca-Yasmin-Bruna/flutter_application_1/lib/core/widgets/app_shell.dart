@@ -6,12 +6,15 @@
 // página à direita. Em ecrãs estreitos o menu passa para uma gaveta (Drawer)
 // aberta por um botão na barra do topo.
 //
-// Itens do menu (como no Figma): Painel, Adicionar, Pesquisa, Leitores,
-// Denúncias, Perfil e, em baixo, Sair. Por agora só "Leitores" existe; os
-// outros mostram "Disponível em breve" até serem implementados nos WP seguintes.
+// O menu depende de quem entrou (como no Figma):
+//   - Bibliotecário: Painel, Adicionar, Pesquisa, Leitores, Denúncias, Perfil.
+//   - Leitor: Início, Pesquisa, Autores, Empréstimos, Reservas, Perfil.
+// Por agora só "Leitores" e "Perfil" existem; os outros mostram "disponível
+// em breve" até serem implementados nos WP seguintes.
 // =============================================================================
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
@@ -20,22 +23,33 @@ import 'app_logo.dart';
 
 /// Um item do menu lateral.
 class _NavItem {
-  const _NavItem(this.label, this.icon, {this.available = false});
+  const _NavItem(this.label, this.icon, {this.route});
 
   final String label;
   final IconData icon;
 
-  /// Se já existe página para este item.
-  final bool available;
+  /// Endereço da página; `null` enquanto ainda não existe.
+  final String? route;
 }
 
-const _items = [
+/// Menu do bibliotecário.
+const _librarianItems = [
   _NavItem('Painel', Icons.home_outlined),
   _NavItem('Adicionar', Icons.add),
   _NavItem('Pesquisa', Icons.search),
-  _NavItem('Leitores', Icons.people_outline, available: true),
+  _NavItem('Leitores', Icons.people_outline, route: '/leitores'),
   _NavItem('Denúncias', Icons.flag_outlined),
-  _NavItem('Perfil', Icons.person_outline),
+  _NavItem('Perfil', Icons.person_outline, route: '/perfil'),
+];
+
+/// Menu do leitor.
+const _readerItems = [
+  _NavItem('Início', Icons.home_outlined),
+  _NavItem('Pesquisa', Icons.search),
+  _NavItem('Autores', Icons.people_outline),
+  _NavItem('Empréstimos', Icons.menu_book_outlined),
+  _NavItem('Reservas', Icons.bookmark_border),
+  _NavItem('Perfil', Icons.person_outline, route: '/perfil'),
 ];
 
 class AppShell extends StatelessWidget {
@@ -95,6 +109,9 @@ class _NavPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLibrarian = context.select(
+      (AuthBloc bloc) => bloc.state.user?.isLibrarian ?? false,
+    );
     return Material(
       color: AppColors.fundoMenu,
       child: SafeArea(
@@ -108,13 +125,16 @@ class _NavPanel extends StatelessWidget {
                 child: AppLogo(size: 56),
               ),
               const SizedBox(height: 28),
-              for (final item in _items)
+              for (final item in isLibrarian ? _librarianItems : _readerItems)
                 _NavTile(
                   label: item.label,
                   icon: item.icon,
                   active: item.label == selected,
                   onTap: () {
-                    if (!item.available) {
+                    final route = item.route;
+                    if (route != null) {
+                      context.go(route);
+                    } else {
                       ScaffoldMessenger.of(context)
                         ..hideCurrentSnackBar()
                         ..showSnackBar(

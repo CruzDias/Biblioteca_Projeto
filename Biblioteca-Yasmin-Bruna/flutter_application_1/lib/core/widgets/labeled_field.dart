@@ -16,6 +16,7 @@ class LabeledField extends StatelessWidget {
     this.suffixIcon,
     this.helperText,
     this.textCapitalization = TextCapitalization.none,
+    this.readOnly = false,
   });
 
   final String label;
@@ -30,6 +31,9 @@ class LabeledField extends StatelessWidget {
   final String? helperText;
   final TextCapitalization textCapitalization;
 
+  /// Mostra o valor sem deixar alterar.
+  final bool readOnly;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -41,6 +45,7 @@ class LabeledField extends StatelessWidget {
         TextFormField(
           controller: controller,
           validator: validator,
+          readOnly: readOnly,
           obscureText: obscureText,
           keyboardType: keyboardType,
           textInputAction: textInputAction,
