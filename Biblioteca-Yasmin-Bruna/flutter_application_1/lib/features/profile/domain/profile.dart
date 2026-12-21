@@ -1,3 +1,10 @@
+// =============================================================================
+// profile.dart — o modelo do perfil (RF-01)
+// =============================================================================
+// Parecido com o Reader, mas é sobre a PRÓPRIA pessoa e tem a morada.
+// `= ''` e `= const []` são valores por omissão.
+// =============================================================================
+
 import 'package:equatable/equatable.dart';
 
 /// Os dados pessoais de quem tem sessão iniciada (RF-01).
@@ -22,6 +29,7 @@ class Profile extends Equatable {
   final String? fotoPath;
   final List<String> interesses;
 
+  // `email` e `numeroLeitor` não estão nos parâmetros: a app não os pode alterar.
   Profile copyWith({
     String? nome,
     String? telemovel,

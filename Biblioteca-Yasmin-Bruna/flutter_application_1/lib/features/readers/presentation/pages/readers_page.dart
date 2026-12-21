@@ -4,7 +4,7 @@
 // =============================================================================
 //
 // O que faz:
-//   - , telemóvel, email
+//   - Pesquisa leitores por nome, telemóvel, email
 //     ou número de leitor.
 //   - "Ver detalhe" abre a ficha do leitor (e "Voltar" regressa à lista).
 //
@@ -174,6 +174,7 @@ class _ReadersViewState extends State<_ReadersView> {
         }
         return _ReadersList(readers: state.readers);
 
+      // No `switch` sobre um enum, o Dart obriga a tratar todos os casos.
       case ReadersStatus.failure:
         // Deu erro (ex.: sem rede): mensagem + botão para tentar outra vez.
         return Center(
@@ -269,6 +270,7 @@ class _ReadersList extends StatelessWidget {
     final theme = Theme.of(context);
     return Column(
       children: [
+        // Um cartão por cada leitor da lista.
         for (final reader in readers)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
@@ -350,6 +352,8 @@ class ReaderDetail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // Um `if` dentro da lista só junta o telemóvel se existir; `join` une tudo num
+    // texto separado por vírgulas.
     final contacts = [
       reader.email,
       if (reader.telemovel != null && reader.telemovel!.isNotEmpty)

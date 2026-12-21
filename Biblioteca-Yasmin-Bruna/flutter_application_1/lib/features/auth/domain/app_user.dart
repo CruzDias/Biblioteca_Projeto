@@ -1,5 +1,14 @@
+// =============================================================================
+// app_user.dart — quem está ligado à app
+// =============================================================================
+// Um "modelo": uma classe que só guarda dados. Está em domain/ porque não
+// depende do Flutter nem do Supabase.
+// =============================================================================
+
 import 'package:equatable/equatable.dart';
 
+// `enum` = lista fechada de valores possíveis. Evita comparar textos soltos
+// pelo código.
 /// Papel de um utilizador na app (NF-F01).
 enum UserRole {
   leitor,
@@ -12,8 +21,12 @@ enum UserRole {
   }
 }
 
+// `Equatable` faz dois objetos com os mesmos valores serem considerados iguais
+// (`==`). O Bloc usa isso para saber se o estado mudou mesmo.
 /// Utilizador autenticado, com o papel lido do perfil na base de dados.
 class AppUser extends Equatable {
+  // Construtor com parâmetros nomeados: cria-se com `AppUser(id: ..., nome: ...)`.
+  // `final` nos campos = não mudam depois de criados.
   const AppUser({
     required this.id,
     required this.email,
@@ -28,6 +41,7 @@ class AppUser extends Equatable {
 
   bool get isLibrarian => role == UserRole.bibliotecario;
 
+  // Os campos que entram na comparação do Equatable.
   @override
   List<Object?> get props => [id, email, nome, role];
 }

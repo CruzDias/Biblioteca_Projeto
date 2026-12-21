@@ -29,6 +29,7 @@ class AuthLayout extends StatelessWidget {
   /// Largura (em pixéis) a partir da qual mostramos o painel da marca.
   static const double wideBreakpoint = 900;
 
+  // `context` diz onde o widget está na árvore; é por ele que se chega ao tema.
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -75,6 +76,7 @@ class AuthLayout extends StatelessWidget {
 
           if (!wide) return form;
 
+          // `Expanded(flex: ...)` reparte a largura em proporção: 620 para 820.
           // Largo: painel da marca (620) + formulário (820), como no Figma.
           return Row(
             children: [

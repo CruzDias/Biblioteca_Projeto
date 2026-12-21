@@ -1,3 +1,9 @@
+// =============================================================================
+// readers_repository.dart — o contrato da pesquisa de leitores
+// =============================================================================
+// A mesma ideia do auth_repository: aqui o QUE, em data/ o COMO.
+// =============================================================================
+
 import 'reader.dart';
 
 /// Número máximo de leitores devolvidos por pesquisa (NF-P01).

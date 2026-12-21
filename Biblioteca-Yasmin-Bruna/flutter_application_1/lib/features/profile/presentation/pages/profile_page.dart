@@ -32,6 +32,10 @@ import '../../domain/profile.dart';
 import '../../domain/profile_repository.dart';
 import '../cubit/profile_cubit.dart';
 
+// Três peças nesta página:
+//   ProfilePage  -> cria o Cubit;
+//   _ProfileView -> escolhe o que mostrar (a carregar, erro ou formulário);
+//   _ProfileForm -> o formulário.
 /// Cria o Cubit, pede logo o perfil e desenha a moldura com o menu.
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -56,6 +60,7 @@ class _ProfileView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<ProfileCubit, ProfileState>(
+      // `listener` faz ações (mostrar um aviso); `builder` desenha.
       // Mostra cada aviso (sucesso ou erro) numa barra em baixo.
       listenWhen: (previous, current) =>
           current.status == ProfileStatus.ready &&
@@ -110,6 +115,8 @@ class _ProfileFormState extends State<_ProfileForm> {
   late final TextEditingController _phone;
   late final TextEditingController _address;
 
+  // Os controladores são preenchidos aqui e não no `build`, senão cada redesenho
+  // apagava o que a pessoa estava a escrever.
   @override
   void initState() {
     super.initState();
@@ -138,6 +145,8 @@ class _ProfileFormState extends State<_ProfileForm> {
     );
   }
 
+  // Guardamos o Cubit antes do `await`, porque depois de esperar o `context` pode
+  // já não ser válido.
   /// Abre o seletor de imagens. A imagem é reduzida antes de ser enviada.
   Future<void> _pickPhoto() async {
     final cubit = context.read<ProfileCubit>();
@@ -151,6 +160,40 @@ class _ProfileFormState extends State<_ProfileForm> {
     await cubit.changePhoto(await file.readAsBytes(), extension);
   }
 
+  /// RF-05: pede confirmação, elimina a conta e termina a sessão.
+  Future<void> _deleteAccount() async {
+    // Guardamos os dois antes dos `await` (ver `_pickPhoto`).
+    final cubit = context.read<ProfileCubit>();
+    final auth = context.read<AuthBloc>();
+
+    // `showDialog` espera até a janela fechar e devolve o valor do `pop`.
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Eliminar conta?'),
+        content: const Text(
+          'Os seus dados pessoais e a fotografia são apagados e deixa de '
+          'conseguir iniciar sessão. Não é possível desfazer.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Eliminar definitivamente'),
+          ),
+        ],
+      ),
+    );
+    // `null` quando se fecha a janela carregando fora dela.
+    if (confirmed != true) return;
+
+    // Sem sessão, o router leva a pessoa ao login.
+    if (await cubit.deleteAccount()) auth.add(const AuthLogoutRequested());
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -162,6 +205,7 @@ class _ProfileFormState extends State<_ProfileForm> {
     final width = MediaQuery.sizeOf(context).width;
     final side = width >= AppShell.wideBreakpoint ? 40.0 : 16.0;
 
+    // `{...a, ...b}` cria um Set (conjunto): junta as duas listas sem repetidos.
     // Interesses a mostrar: a lista do Figma mais os que já estavam gravados.
     final interests = {...availableInterests, ...profile.interesses};
 
@@ -235,6 +279,7 @@ class _ProfileFormState extends State<_ProfileForm> {
               spacing: 10,
               runSpacing: 10,
               children: [
+                // Um botão por interesse; o Cubit marca ou desmarca.
                 for (final interest in interests)
                   _InterestChip(
                     label: interest,
@@ -256,14 +301,10 @@ class _ProfileFormState extends State<_ProfileForm> {
                     state.isBusy ? 'A guardar...' : 'Guardar alterações',
                   ),
                 ),
-                // "Eliminar conta" é o RF-05, ainda por fazer.
+                // RF-05. Só para leitores.
                 if (!isLibrarian)
                   TextButton(
-                    onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Eliminar conta: disponível em breve.'),
-                      ),
-                    ),
+                    onPressed: state.isBusy ? null : _deleteAccount,
                     child: const Text('Eliminar conta'),
                   ),
               ],
@@ -274,6 +315,7 @@ class _ProfileFormState extends State<_ProfileForm> {
     );
   }
 
+  // Com 600 px ou mais, cada campo ocupa metade (menos o espaço de 20 px).
   /// Os campos em duas colunas quando há espaço, como no Figma.
   Widget _buildFields(bool isLibrarian) {
     return ConstrainedBox(
@@ -340,6 +382,8 @@ class _Photo extends StatelessWidget {
     final initials = UserAvatar(name: name, size: 96);
     final address = url;
     if (address == null) return initials;
+    // ClipOval recorta a imagem em círculo. `errorBuilder` mostra as iniciais se a
+    // imagem não carregar.
     return ClipOval(
       child: Image.network(
         address,

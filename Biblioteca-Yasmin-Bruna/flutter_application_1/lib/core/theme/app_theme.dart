@@ -1,3 +1,10 @@
+// =============================================================================
+// app_theme.dart — o aspeto de toda a app
+// =============================================================================
+// Um "tema" define uma vez como são os botões, campos e textos. Depois, numa
+// página, basta escrever `FilledButton(...)` e ele já sai com o estilo certo.
+// =============================================================================
+
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,6 +18,9 @@ import 'app_colors.dart';
 ///
 /// [useWebFonts] = false evita descarregar fontes (usado nos testes).
 ThemeData buildAppTheme({bool useWebFonts = true}) {
+  // O ColorScheme dá um PAPEL a cada cor (principal, erro, superfície...). Os
+  // widgets do Material escolhem a cor pelo papel. "on..." é a cor do que fica
+  // POR CIMA (ex.: onPrimary = texto sobre o botão principal).
   const scheme = ColorScheme.light(
     primary: AppColors.acaoBarro,
     onPrimary: AppColors.textoInverso,
@@ -33,11 +43,13 @@ ThemeData buildAppTheme({bool useWebFonts = true}) {
   final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
   const buttonSize = Size(64, 48);
 
+  // Uma função dentro de outra: evita repetir a mesma borda cinco vezes.
   OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
     borderRadius: BorderRadius.circular(12),
     borderSide: BorderSide(color: color, width: width),
   );
 
+  // ThemeData é o objeto que o MaterialApp recebe.
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
@@ -101,6 +113,8 @@ ThemeData buildAppTheme({bool useWebFonts = true}) {
       ),
     ),
     checkboxTheme: CheckboxThemeData(
+      // O valor depende do estado do widget: aqui a cor muda se a caixa estiver
+      // marcada.
       fillColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
             ? AppColors.acaoBarro
@@ -120,6 +134,8 @@ ThemeData buildAppTheme({bool useWebFonts = true}) {
   );
 }
 
+// `height` no Flutter é um multiplicador do tamanho da letra. O Figma dá a
+// altura de linha em píxeis, por isso dividimos: lineHeight / size.
 /// Estilos de texto do guia de estilo:
 /// Título/Grande (Lora 32), Corpo (16), Pequeno (14), com variantes fortes.
 TextTheme _buildTextTheme(bool useWebFonts) {

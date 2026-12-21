@@ -1,3 +1,11 @@
+// =============================================================================
+// app_colors.dart — as cores, num só sítio
+// =============================================================================
+// Se o desenho mudar uma cor, muda-se aqui e toda a app acompanha.
+// `Color(0xFFA5512F)`: 0x = número em hexadecimal, FF = opaco, e o resto é o
+// código da cor (o mesmo que aparece no Figma como #A5512F).
+// =============================================================================
+
 import 'package:material_ui/material_ui.dart';
 
 /// Cores do guia de estilo do Figma ("Biblioteca - Mockup e guia de estilo").

@@ -43,6 +43,8 @@ class RegisterPage extends StatefulWidget {
   State<RegisterPage> createState() => _RegisterPageState();
 }
 
+// Segue o mesmo molde da página de login: formulário, controladores, `_submit`
+// e um BlocConsumer. Estuda primeiro o login.
 class _RegisterPageState extends State<RegisterPage> {
   /// Chave para validar o formulário todo de uma vez.
   final _formKey = GlobalKey<FormState>();
@@ -213,6 +215,8 @@ class _RgpdConsent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // FormField transforma qualquer widget num campo do formulário, com valor
+    // (`field.value`), validação e mensagem de erro.
     return FormField<bool>(
       initialValue: false,
       validator: (accepted) => accepted == true
@@ -224,6 +228,7 @@ class _RgpdConsent extends StatelessWidget {
           children: [
             InkWell(
               borderRadius: BorderRadius.circular(8),
+              // `didChange` guarda o novo valor e redesenha; o `!` inverte verdadeiro/falso.
               onTap: () => field.didChange(!(field.value ?? false)),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,

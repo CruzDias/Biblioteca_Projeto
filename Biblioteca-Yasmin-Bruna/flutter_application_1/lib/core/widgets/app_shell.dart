@@ -52,6 +52,8 @@ const _readerItems = [
   _NavItem('Perfil', Icons.person_outline, route: '/perfil'),
 ];
 
+// Cada página entrega o seu conteúdo em `child`; o menu é igual para todas.
+// Assim não se repete o código do menu.
 class AppShell extends StatelessWidget {
   const AppShell({
     super.key,
@@ -74,6 +76,8 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // LayoutBuilder diz quanto espaço há (`constraints`), para escolher o desenho
+    // de computador ou o de ecrã estreito. A isto chama-se design responsivo.
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth >= wideBreakpoint) {
@@ -82,6 +86,7 @@ class AppShell extends StatelessWidget {
             body: Row(
               children: [
                 SizedBox(width: 248, child: _NavPanel(selected: selected)),
+                // Expanded ocupa todo o espaço que sobra na linha (Row).
                 Expanded(child: child),
               ],
             ),
@@ -109,6 +114,8 @@ class _NavPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // `context.select` lê só uma parte do estado do AuthBloc e redesenha este
+    // widget apenas quando essa parte muda. `??` = "se for null, usa isto".
     final isLibrarian = context.select(
       (AuthBloc bloc) => bloc.state.user?.isLibrarian ?? false,
     );
@@ -125,6 +132,7 @@ class _NavPanel extends StatelessWidget {
                 child: AppLogo(size: 56),
               ),
               const SizedBox(height: 28),
+              // Um `for` dentro da lista de widgets: cria uma linha por cada item do menu.
               for (final item in isLibrarian ? _librarianItems : _readerItems)
                 _NavTile(
                   label: item.label,
@@ -147,6 +155,7 @@ class _NavPanel extends StatelessWidget {
                     }
                   },
                 ),
+              // Spacer empurra o botão "Sair" para o fundo.
               const Spacer(),
               _NavTile(
                 label: 'Sair',
@@ -188,6 +197,7 @@ class _NavTile extends StatelessWidget {
       child: Material(
         color: active ? AppColors.fundoMenuAtivo : Colors.transparent,
         borderRadius: BorderRadius.circular(12),
+        // InkWell torna a área clicável e mostra o efeito de toque.
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
           onTap: onTap,

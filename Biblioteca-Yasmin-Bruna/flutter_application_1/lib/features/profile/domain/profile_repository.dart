@@ -1,3 +1,9 @@
+// =============================================================================
+// profile_repository.dart — o contrato do perfil
+// =============================================================================
+// `Uint8List` = lista de bytes, ou seja, o conteúdo do ficheiro da fotografia.
+// =============================================================================
+
 import 'dart:typed_data';
 
 import 'profile.dart';
@@ -23,4 +29,7 @@ abstract interface class ProfileRepository {
 
   /// Endereço temporário para mostrar a fotografia (o ficheiro é privado).
   Future<String?> photoUrl(String path);
+
+  /// RF-05: apaga as fotografias, os dados pessoais e a conta. Não há volta.
+  Future<void> deleteAccount();
 }

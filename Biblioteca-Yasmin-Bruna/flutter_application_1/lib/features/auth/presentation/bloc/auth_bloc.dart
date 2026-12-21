@@ -1,3 +1,10 @@
+// =============================================================================
+// auth_bloc.dart — o cérebro da autenticação
+// =============================================================================
+// Recebe eventos, fala com o repositório e emite estados. Não desenha nada e
+// não conhece o Supabase.
+// =============================================================================
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -12,6 +19,8 @@ part 'auth_state.dart';
 const String genericErrorMessage =
     'Não foi possível concluir o pedido. Verifique a ligação e tente novamente.';
 
+// `Bloc<Evento, Estado>`. No construtor, `super(...)` define o estado inicial e
+// cada `on<Evento>` diz que método trata esse evento.
 class AuthBloc extends Bloc<AuthEvent, AuthSessionState> {
   AuthBloc(this._repository) : super(const AuthSessionState()) {
     on<AuthSubscriptionRequested>(_onSubscriptionRequested);
@@ -22,6 +31,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthSessionState> {
 
   final AuthRepository _repository;
 
+  // Traduz "tenho (ou não) um utilizador" num estado.
   AuthSessionState _stateFor(AppUser? user) {
     if (user == null) {
       return state.copyWith(
@@ -38,6 +48,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthSessionState> {
     );
   }
 
+  // `emit` publica um estado novo; quem está a ouvir redesenha-se.
   Future<void> _onSubscriptionRequested(
     AuthSubscriptionRequested event,
     Emitter<AuthSessionState> emit,
@@ -50,6 +61,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthSessionState> {
     }
     emit(_stateFor(current));
 
+    // Fica a ouvir o Stream: cada mudança de sessão vira um estado.
     await emit.forEach<AppUser?>(
       _repository.userChanges,
       onData: _stateFor,
@@ -57,6 +69,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthSessionState> {
     );
   }
 
+  // Este é o desenho típico de um pedido:
+  //   1. emitir "a carregar";
+  //   2. tentar (try);
+  //   3. emitir o sucesso ou o erro.
   Future<void> _onLoginSubmitted(
     AuthLoginSubmitted event,
     Emitter<AuthSessionState> emit,
@@ -76,6 +92,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthSessionState> {
       emit(_stateFor(user));
     } on AuthFailure catch (e) {
       emit(state.copyWith(isSubmitting: false, errorMessage: e.message));
+    // Qualquer outro erro (ex.: sem internet). `_` = não preciso do objeto do erro.
     } catch (_) {
       emit(
         state.copyWith(isSubmitting: false, errorMessage: genericErrorMessage),
@@ -83,6 +100,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthSessionState> {
     }
   }
 
+  // Igual ao login, com um caso extra: conta criada à espera de confirmação.
   Future<void> _onRegisterSubmitted(
     AuthRegisterSubmitted event,
     Emitter<AuthSessionState> emit,
@@ -116,6 +134,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthSessionState> {
     }
   }
 
+  // Termina a sessão; o router vê o estado mudar e mostra o login.
   Future<void> _onLogoutRequested(
     AuthLogoutRequested event,
     Emitter<AuthSessionState> emit,

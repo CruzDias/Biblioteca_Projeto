@@ -1,5 +1,15 @@
+// =============================================================================
+// auth_event.dart — os EVENTOS (o que pode acontecer)
+// =============================================================================
+// No padrão Bloc:
+//   Evento (entrada) -> Bloc (decide) -> Estado (saída) -> Ecrã.
+// Um evento é um pedido, por exemplo "a pessoa carregou em Entrar".
+// `part of` = este ficheiro faz parte do auth_bloc.dart e usa os imports dele.
+// =============================================================================
+
 part of 'auth_bloc.dart';
 
+// `sealed` = todos os tipos de evento estão neste ficheiro.
 sealed class AuthEvent extends Equatable {
   const AuthEvent();
 
@@ -12,6 +22,7 @@ class AuthSubscriptionRequested extends AuthEvent {
   const AuthSubscriptionRequested();
 }
 
+// O evento leva consigo os dados de que o Bloc precisa.
 class AuthLoginSubmitted extends AuthEvent {
   const AuthLoginSubmitted({required this.email, required this.password});
 

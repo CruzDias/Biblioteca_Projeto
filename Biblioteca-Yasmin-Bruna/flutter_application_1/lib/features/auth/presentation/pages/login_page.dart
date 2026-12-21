@@ -40,6 +40,8 @@ class LoginPage extends StatefulWidget {
   State<LoginPage> createState() => _LoginPageState();
 }
 
+// O estado aqui é só do ecrã (texto escrito, olho aberto ou fechado). O estado
+// da sessão está no AuthBloc.
 class _LoginPageState extends State<LoginPage> {
   /// Chave que nos deixa validar todos os campos do formulário de uma vez.
   final _formKey = GlobalKey<FormState>();
@@ -51,6 +53,7 @@ class _LoginPageState extends State<LoginPage> {
   /// Se a palavra-passe está escondida (bolinhas) ou visível.
   bool _obscure = true;
 
+  // Os controladores ocupam memória: libertam-se quando a página fecha.
   @override
   void dispose() {
     _emailController.dispose();
@@ -64,6 +67,8 @@ class _LoginPageState extends State<LoginPage> {
     // algum falhar (e o próprio Flutter mostra as mensagens de erro).
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
+    // `context.read` vai buscar o Bloc que a app.dart forneceu; `add` envia-lhe o
+    // evento.
     // Tudo válido: pedimos ao Bloc para iniciar sessão.
     context.read<AuthBloc>().add(
       AuthLoginSubmitted(
@@ -124,6 +129,7 @@ class _LoginPageState extends State<LoginPage> {
                       icon: Icon(
                         _obscure ? Icons.visibility : Icons.visibility_off,
                       ),
+                      // `setState` muda o valor e pede ao Flutter para redesenhar este widget.
                       onPressed: () => setState(() => _obscure = !_obscure),
                     ),
                     // No login só exigimos que não esteja vazia (não

@@ -1,3 +1,9 @@
+// =============================================================================
+// app_logo.dart — o logótipo desenhado à mão
+// =============================================================================
+// Mostra como desenhar formas próprias com CustomPaint + CustomPainter.
+// =============================================================================
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
@@ -11,6 +17,7 @@ class AppLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Semantics descreve o desenho para leitores de ecrã (acessibilidade).
     return Semantics(
       label: 'Biblioteca Municipal',
       image: true,
@@ -20,6 +27,8 @@ class AppLogo extends StatelessWidget {
 }
 
 class _LogoPainter extends CustomPainter {
+  // O Canvas é a "folha". O ponto (0,0) é o canto superior esquerdo. Todas as
+  // medidas são uma fração de `s`, por isso o logótipo escala sem deformar.
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width;
@@ -29,6 +38,8 @@ class _LogoPainter extends CustomPainter {
       Paint()..color = AppColors.acaoBarro,
     );
 
+    // Path é um caminho: moveTo pousa a caneta, lineTo traça uma reta,
+    // quadraticBezierTo faz uma curva e close fecha a forma.
     // Duas páginas do livro: esquerda mais clara, direita em pêssego.
     final left = Path()
       ..moveTo(s * 0.26, s * 0.30)
@@ -46,6 +57,7 @@ class _LogoPainter extends CustomPainter {
     canvas.drawPath(right, Paint()..color = AppColors.fundoPessego);
   }
 
+  // `false` = o desenho nunca muda, não é preciso redesenhar.
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

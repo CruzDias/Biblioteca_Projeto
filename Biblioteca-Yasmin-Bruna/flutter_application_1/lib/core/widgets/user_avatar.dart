@@ -1,3 +1,7 @@
+// =============================================================================
+// user_avatar.dart — o círculo com as iniciais
+// =============================================================================
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
@@ -11,6 +15,8 @@ class UserAvatar extends StatelessWidget {
 
   /// Primeira letra do primeiro e do último nome, em maiúsculas.
   static String initialsOf(String name) {
+    // trim() tira espaços nas pontas; split com RegExp(r'\s+') separa por um ou
+    // mais espaços; where() fica só com os pedaços não vazios.
     final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
     if (parts.isEmpty) return '?';
     final first = parts.first[0];
@@ -21,6 +27,7 @@ class UserAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // Escolhe o estilo da letra conforme o tamanho do círculo.
     // Avatares grandes usam a fonte dos títulos (serifa), como no Figma.
     final style = size >= 80
         ? theme.textTheme.headlineMedium

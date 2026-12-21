@@ -1,3 +1,10 @@
+// =============================================================================
+// reader.dart — o modelo de um leitor
+// =============================================================================
+// Transforma uma linha da base de dados (Map: nome da coluna -> valor) num
+// objeto Dart com tipos certos.
+// =============================================================================
+
 import 'package:equatable/equatable.dart';
 
 /// Leitor registado na biblioteca (vista do bibliotecário).
@@ -22,9 +29,11 @@ class Reader extends Equatable {
   final String? foto;
   final List<String> interesses;
 
+  // `factory` = construtor que faz trabalho antes de criar o objeto.
   /// Cria um leitor a partir de uma linha da tabela `pessoas`.
   factory Reader.fromMap(Map<String, dynamic> map) {
     return Reader(
+      // `'${...}'` converte para texto. `as String?` diz o tipo esperado.
       id: '${map['id']}',
       numeroLeitor: (map['numero_leitor'] as num?)?.toInt(),
       nome: (map['nome'] as String?) ?? '',
@@ -35,6 +44,8 @@ class Reader extends Equatable {
     );
   }
 
+  // `map` transforma cada elemento, `where` filtra e `toList` volta a fazer uma
+  // lista.
   /// Aceita `interesses` guardado como lista ou como texto separado por vírgulas.
   static List<String> parseInterests(Object? raw) {
     if (raw is List) {
