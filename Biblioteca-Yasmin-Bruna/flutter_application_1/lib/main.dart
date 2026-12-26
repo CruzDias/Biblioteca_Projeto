@@ -22,6 +22,7 @@ import 'core/theme/app_theme.dart';
 import 'features/auth/data/supabase_auth_repository.dart';
 import 'features/profile/data/supabase_profile_repository.dart';
 import 'features/readers/data/supabase_readers_repository.dart';
+import 'features/suggestions/data/supabase_suggestions_repository.dart';
 
 // `Future` = algo que só termina mais tarde. `async` permite usar `await`
 // ("espera que isto acabe antes de continuar").
@@ -53,6 +54,7 @@ Future<void> main() async {
       authRepository: SupabaseAuthRepository(client),
       readersRepository: SupabaseReadersRepository(client),
       profileRepository: SupabaseProfileRepository(client),
+      suggestionsRepository: SupabaseSuggestionsRepository(client),
     ),
   );
 }

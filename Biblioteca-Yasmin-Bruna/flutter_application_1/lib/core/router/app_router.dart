@@ -19,12 +19,14 @@ import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/profile/presentation/pages/profile_page.dart';
 import '../../features/readers/presentation/pages/readers_page.dart';
+import '../../features/suggestions/presentation/pages/home_page.dart';
 
 // Os endereços num só sítio, para não haver erros de escrita espalhados.
 // `abstract final` = não se criam objetos nem se herda dela.
 /// Rotas da app.
 abstract final class AppRoutes {
   static const splash = '/';
+  static const home = '/inicio';
   static const login = '/login';
   static const register = '/registo';
   static const readers = '/leitores';
@@ -34,7 +36,7 @@ abstract final class AppRoutes {
 // `condição ? a : b` significa "se a condição for verdadeira usa a, senão b".
 /// Rota inicial de cada papel depois de iniciar sessão.
 String homeFor(AppUser user) =>
-    user.isLibrarian ? AppRoutes.readers : AppRoutes.profile;
+    user.isLibrarian ? AppRoutes.readers : AppRoutes.home;
 
 // `String?` = pode ser um texto ou `null`. Aqui `null` quer dizer "não
 // redirecionar".
@@ -59,7 +61,11 @@ String? redirectFor(AuthSessionState state, String location) {
       // Só o bibliotecário vê a lista de leitores. Isto é apenas conforto visual:
       // quem protege mesmo os dados são as regras RLS na base de dados.
       if (location == AppRoutes.readers && !user.isLibrarian) {
-        return AppRoutes.profile;
+        return AppRoutes.home;
+      }
+      // O início de sugestões é do leitor (RF-04).
+      if (location == AppRoutes.home && user.isLibrarian) {
+        return AppRoutes.readers;
       }
       return null;
   }
@@ -87,6 +93,10 @@ GoRouter createRouter(AuthBloc authBloc) {
       GoRoute(
         path: AppRoutes.register,
         builder: (context, state) => const RegisterPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.home,
+        builder: (context, state) => const HomePage(),
       ),
       GoRoute(
         path: AppRoutes.readers,

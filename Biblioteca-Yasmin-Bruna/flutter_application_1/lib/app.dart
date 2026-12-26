@@ -17,6 +17,7 @@ import 'features/auth/domain/auth_repository.dart';
 import 'features/auth/presentation/bloc/auth_bloc.dart';
 import 'features/profile/domain/profile_repository.dart';
 import 'features/readers/domain/readers_repository.dart';
+import 'features/suggestions/domain/suggestions_repository.dart';
 
 // `StatefulWidget` = widget com estado. Divide-se em duas classes: esta recebe
 // os dados e a `_BibliotecaAppState` guarda o que vive enquanto a app vive.
@@ -27,12 +28,14 @@ class BibliotecaApp extends StatefulWidget {
     required this.authRepository,
     required this.readersRepository,
     required this.profileRepository,
+    required this.suggestionsRepository,
     this.useWebFonts = true,
   });
 
   final AuthRepository authRepository;
   final ReadersRepository readersRepository;
   final ProfileRepository profileRepository;
+  final SuggestionsRepository suggestionsRepository;
 
   /// Descarrega as fontes do guia de estilo (Lora e Atkinson Hyperlegible).
   /// Os testes desligam isto para não precisarem de rede.
@@ -79,6 +82,9 @@ class _BibliotecaAppState extends State<BibliotecaApp> {
         ),
         RepositoryProvider<ProfileRepository>.value(
           value: widget.profileRepository,
+        ),
+        RepositoryProvider<SuggestionsRepository>.value(
+          value: widget.suggestionsRepository,
         ),
       ],
       // O mesmo, mas para o Bloc. `.value` = entregar um objeto que já existe.

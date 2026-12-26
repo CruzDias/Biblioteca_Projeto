@@ -44,7 +44,7 @@ const _librarianItems = [
 
 /// Menu do leitor.
 const _readerItems = [
-  _NavItem('Início', Icons.home_outlined),
+  _NavItem('Início', Icons.home_outlined, route: '/inicio'),
   _NavItem('Pesquisa', Icons.search),
   _NavItem('Autores', Icons.people_outline),
   _NavItem('Empréstimos', Icons.menu_book_outlined),
@@ -84,6 +84,9 @@ class AppShell extends StatelessWidget {
           // COMPUTADOR: menu fixo (248 px) + conteúdo.
           return Scaffold(
             body: Row(
+              // `stretch` estica o conteúdo até ao fundo. Sem isto, uma página curta
+              // aparecia centrada na vertical em vez de ficar no topo.
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(width: 248, child: _NavPanel(selected: selected)),
                 // Expanded ocupa todo o espaço que sobra na linha (Row).
