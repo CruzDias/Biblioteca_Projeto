@@ -163,6 +163,7 @@ TextTheme _buildTextTheme(bool useWebFonts) {
 
   return TextTheme(
     headlineMedium: title(32, 40), // Título/Grande
+    headlineSmall: title(26, 34), // Título/Médio (smartphone)
     titleLarge: title(22, 28), // títulos de secção
     bodyLarge: body(16, FontWeight.w400, 24), // Corpo/Normal
     bodyMedium: body(14, FontWeight.w400, 20), // Pequeno/Normal

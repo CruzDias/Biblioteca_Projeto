@@ -203,7 +203,8 @@ class _ProfileFormState extends State<_ProfileForm> {
       (AuthBloc bloc) => bloc.state.user?.isLibrarian ?? false,
     );
     final width = MediaQuery.sizeOf(context).width;
-    final side = width >= AppShell.wideBreakpoint ? 40.0 : 16.0;
+    final narrow = width < AppShell.wideBreakpoint;
+    final side = narrow ? 16.0 : 40.0;
 
     // `{...a, ...b}` cria um Set (conjunto): junta as duas listas sem repetidos.
     // Interesses a mostrar: a lista do Figma mais os que já estavam gravados.
@@ -216,25 +217,33 @@ class _ProfileFormState extends State<_ProfileForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Barra do topo: nome e iniciais à direita.
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Flexible(
-                  child: Text(
-                    profile.nome,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelLarge,
+            // Barra do topo: nome e iniciais à direita. No smartphone (Figma)
+            // não existe: a página começa logo no título.
+            if (!narrow) ...[
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Flexible(
+                    child: Text(
+                      profile.nome,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelLarge,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                UserAvatar(name: profile.nome),
-              ],
-            ),
-            const SizedBox(height: 32),
+                  const SizedBox(width: 12),
+                  UserAvatar(name: profile.nome),
+                ],
+              ),
+              const SizedBox(height: 32),
+            ],
             Semantics(
               header: true,
-              child: Text('Perfil', style: theme.textTheme.headlineMedium),
+              child: Text(
+                'Perfil',
+                style: narrow
+                    ? theme.textTheme.headlineSmall
+                    : theme.textTheme.headlineMedium,
+              ),
             ),
             const SizedBox(height: 24),
 
@@ -291,9 +300,14 @@ class _ProfileFormState extends State<_ProfileForm> {
             ),
             const SizedBox(height: 32),
 
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
+            // Os botões. No smartphone ocupam a largura toda, um por baixo do
+            // outro (`stretch`), como no Figma.
+            Flex(
+              direction: narrow ? Axis.vertical : Axis.horizontal,
+              crossAxisAlignment: narrow
+                  ? CrossAxisAlignment.stretch
+                  : CrossAxisAlignment.center,
+              mainAxisSize: narrow ? MainAxisSize.max : MainAxisSize.min,
               children: [
                 FilledButton(
                   onPressed: state.isBusy ? null : _save,
@@ -301,11 +315,21 @@ class _ProfileFormState extends State<_ProfileForm> {
                     state.isBusy ? 'A guardar...' : 'Guardar alterações',
                   ),
                 ),
+                SizedBox(width: 12, height: 12),
                 // RF-05. Só para leitores.
                 if (!isLibrarian)
                   TextButton(
                     onPressed: state.isBusy ? null : _deleteAccount,
                     child: const Text('Eliminar conta'),
+                  ),
+                // No smartphone não há menu lateral com "Sair" (o Figma não
+                // desenha este botão, mas sem ele não se consegue sair).
+                if (narrow)
+                  TextButton(
+                    onPressed: () => context.read<AuthBloc>().add(
+                      const AuthLogoutRequested(),
+                    ),
+                    child: const Text('Sair'),
                   ),
               ],
             ),

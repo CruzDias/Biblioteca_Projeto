@@ -52,6 +52,22 @@ const _readerItems = [
   _NavItem('Perfil', Icons.person_outline, route: '/perfil'),
 ];
 
+/// Menu inferior do leitor no smartphone (Figma): três separadores.
+const _readerBottomItems = [
+  _NavItem('Início', Icons.home_outlined, route: '/inicio'),
+  _NavItem('Pesquisa', Icons.search),
+  _NavItem('Perfil', Icons.person_outline, route: '/perfil'),
+];
+
+/// Menu inferior do bibliotecário no smartphone (Figma). A lista de leitores
+/// vive no separador "Pesquisa" (no Figma é o que aparece selecionado).
+const _librarianBottomItems = [
+  _NavItem('Início', Icons.home_outlined),
+  _NavItem('Adicionar', Icons.add),
+  _NavItem('Pesquisa', Icons.search, route: '/leitores'),
+  _NavItem('Perfil', Icons.person_outline, route: '/perfil'),
+];
+
 // Cada página entrega o seu conteúdo em `child`; o menu é igual para todas.
 // Assim não se repete o código do menu.
 class AppShell extends StatelessWidget {
@@ -95,16 +111,115 @@ class AppShell extends StatelessWidget {
             ),
           );
         }
-        // ECRÃ ESTREITO: barra no topo + menu numa gaveta.
+        // SMARTPHONE (Figma): sem barra no topo; o menu fica em baixo.
+        // `SafeArea(bottom: false)` evita o entalhe/relógio em cima; a barra
+        // de baixo trata do seu próprio espaço.
         return Scaffold(
-          appBar: AppBar(title: Text(title)),
-          drawer: Drawer(
-            backgroundColor: AppColors.fundoMenu,
-            child: _NavPanel(selected: selected),
-          ),
-          body: child,
+          body: SafeArea(bottom: false, child: child),
+          bottomNavigationBar: _BottomNav(selected: selected),
         );
       },
+    );
+  }
+}
+
+/// A barra de menu de baixo (Figma "Navbar inferior"): 84 px de altura, fundo
+/// claro e uma linha fina por cima. Cada item é um ícone com um "realce" cor
+/// de pêssego quando está ativo, e o nome por baixo.
+class _BottomNav extends StatelessWidget {
+  const _BottomNav({required this.selected});
+
+  final String selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final isLibrarian = context.select(
+      (AuthBloc bloc) => bloc.state.user?.isLibrarian ?? false,
+    );
+    final items = isLibrarian ? _librarianBottomItems : _readerBottomItems;
+    // A página dos leitores (bibliotecário) conta como o separador "Pesquisa".
+    final active = isLibrarian && selected == 'Leitores'
+        ? 'Pesquisa'
+        : selected;
+
+    return Material(
+      color: AppColors.fundoSuperficie,
+      // `SafeArea` deixa espaço para a barra de gestos do telemóvel.
+      child: SafeArea(
+        top: false,
+        child: Container(
+          height: 84,
+          padding: const EdgeInsets.all(8),
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: AppColors.bordaSuave)),
+          ),
+          child: Row(
+            children: [
+              for (final item in items)
+                // `Expanded` reparte a largura por igual entre os itens.
+                Expanded(
+                  child: _BottomNavItem(
+                    item: item,
+                    active: item.label == active,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BottomNavItem extends StatelessWidget {
+  const _BottomNavItem({required this.item, required this.active});
+
+  final _NavItem item;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = active ? AppColors.textoBarro : AppColors.textoSecundario;
+    return Semantics(
+      button: true,
+      selected: active,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () {
+          final route = item.route;
+          if (route != null) {
+            context.go(route);
+          } else {
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                SnackBar(content: Text('${item.label}: disponível em breve.')),
+              );
+          }
+        },
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // O "realce": uma pastilha de 64 x 32 atrás do ícone ativo.
+            Container(
+              width: 64,
+              height: 32,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: active ? AppColors.fundoPessego : null,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Icon(item.icon, color: color, size: 24),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              item.label,
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: color),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

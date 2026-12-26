@@ -116,8 +116,12 @@ class _ReadersViewState extends State<_ReadersView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _TopBar(controller: _searchController, onChanged: _onQueryChanged),
-          const SizedBox(height: 32),
+          // Computador: barra do topo com a pesquisa. Smartphone (Figma): a
+          // pesquisa aparece por baixo do título, mais abaixo.
+          if (wide) ...[
+            _TopBar(controller: _searchController, onChanged: _onQueryChanged),
+            const SizedBox(height: 32),
+          ],
 
           // O `BlocBuilder` "escuta" o Cubit: sempre que o estado muda, esta
           // parte do ecrã é desenhada outra vez.
@@ -136,7 +140,9 @@ class _ReadersViewState extends State<_ReadersView> {
                     header: true,
                     child: Text(
                       'Leitores',
-                      style: theme.textTheme.headlineMedium,
+                      style: wide
+                          ? theme.textTheme.headlineMedium
+                          : theme.textTheme.headlineSmall,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -146,7 +152,16 @@ class _ReadersViewState extends State<_ReadersView> {
                       color: AppColors.textoSecundario,
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  if (wide)
+                    const SizedBox(height: 32)
+                  else ...[
+                    const SizedBox(height: 24),
+                    _SearchField(
+                      controller: _searchController,
+                      onChanged: _onQueryChanged,
+                    ),
+                    const SizedBox(height: 24),
+                  ],
                   _buildList(context, state),
                 ],
               );
@@ -230,16 +245,7 @@ class _TopBar extends StatelessWidget {
         Flexible(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
-            child: TextField(
-              controller: controller,
-              onChanged: onChanged,
-              textInputAction: TextInputAction.search,
-              style: theme.textTheme.bodyLarge,
-              decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.search),
-                hintText: 'Pesquisar leitor',
-              ),
-            ),
+            child: _SearchField(controller: controller, onChanged: onChanged),
           ),
         ),
         const Spacer(),
@@ -259,6 +265,40 @@ class _TopBar extends StatelessWidget {
   }
 }
 
+/// A caixa de pesquisa (a mesma no computador e no smartphone).
+class _SearchField extends StatelessWidget {
+  const _SearchField({required this.controller, required this.onChanged});
+
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      onChanged: onChanged,
+      textInputAction: TextInputAction.search,
+      style: Theme.of(context).textTheme.bodyLarge,
+      decoration: const InputDecoration(
+        prefixIcon: Icon(Icons.search),
+        hintText: 'Pesquisar leitor',
+      ),
+    );
+  }
+}
+
+/// Ocupa o espaço que sobra (`Expanded`) só quando [expand] é verdadeiro.
+/// Na vertical (smartphone) o espaço é ilimitado e `Expanded` daria erro.
+class _ExpandedIf extends StatelessWidget {
+  const _ExpandedIf({required this.expand, required this.child});
+
+  final bool expand;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => expand ? Expanded(child: child) : child;
+}
+
 /// A lista de leitores: uma "linha" cartão por leitor.
 class _ReadersList extends StatelessWidget {
   const _ReadersList({required this.readers});
@@ -268,6 +308,7 @@ class _ReadersList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final narrow = MediaQuery.sizeOf(context).width < AppShell.wideBreakpoint;
     return Column(
       children: [
         // Um cartão por cada leitor da lista.
@@ -275,16 +316,25 @@ class _ReadersList extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              padding: narrow
+                  ? const EdgeInsets.all(14)
+                  : const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: BoxDecoration(
                 color: AppColors.fundoSuperficie,
                 border: Border.all(color: AppColors.bordaSuave),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Row(
+              // Smartphone: informação em cima e o botão por baixo, a toda a
+              // largura. Computador: botão ao lado.
+              child: Flex(
+                direction: narrow ? Axis.vertical : Axis.horizontal,
+                crossAxisAlignment: narrow
+                    ? CrossAxisAlignment.stretch
+                    : CrossAxisAlignment.center,
                 children: [
                   // Nome (negrito) e, por baixo, nº de leitor e email.
-                  Expanded(
+                  _ExpandedIf(
+                    expand: !narrow,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -300,7 +350,7 @@ class _ReadersList extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: 16, height: 10),
                   // O Figma mostra aqui também a etiqueta "Em dia"/"1 atraso".
                   // Depende dos empréstimos (WP seguinte), por isso ainda
                   // não aparece.
@@ -378,7 +428,12 @@ class ReaderDetail extends StatelessWidget {
                     header: true,
                     child: Text(
                       reader.nome,
-                      style: theme.textTheme.headlineMedium,
+                      // No smartphone o título é mais pequeno (Figma: 26 px).
+                      style:
+                          MediaQuery.sizeOf(context).width >=
+                              AppShell.wideBreakpoint
+                          ? theme.textTheme.headlineMedium
+                          : theme.textTheme.headlineSmall,
                     ),
                   ),
                   Text(

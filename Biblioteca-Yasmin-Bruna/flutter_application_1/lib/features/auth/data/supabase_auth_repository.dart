@@ -55,8 +55,8 @@ class SupabaseAuthRepository implements AuthRepository {
         throw const AuthFailure('Não foi possível iniciar sessão.');
       }
       return await _loadProfile(user);
-    // `on Tipo catch (e)` apanha só esse tipo de erro. Traduzimos e lançamos o
-    // nosso AuthFailure, para o resto da app não depender do Supabase.
+      // `on Tipo catch (e)` apanha só esse tipo de erro. Traduzimos e lançamos o
+      // nosso AuthFailure, para o resto da app não depender do Supabase.
     } on AuthException catch (e) {
       throw AuthFailure(translateAuthError(e.message));
     }

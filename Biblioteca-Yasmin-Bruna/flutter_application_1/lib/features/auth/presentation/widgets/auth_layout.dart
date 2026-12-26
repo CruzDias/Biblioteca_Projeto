@@ -42,9 +42,14 @@ class AuthLayout extends StatelessWidget {
 
           // O lado do formulário. `SingleChildScrollView` deixa rolar se o
           // ecrã for baixo; `ConstrainedBox` limita a largura a 420 px.
-          final form = Center(
+          final form = Align(
+            // Computador: formulário ao centro. Smartphone (Figma): começa no
+            // topo, com o logótipo centrado.
+            alignment: wide ? Alignment.center : Alignment.topCenter,
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+              padding: wide
+                  ? const EdgeInsets.all(24)
+                  : const EdgeInsets.fromLTRB(16, 56, 16, 24),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
                 child: Column(
@@ -54,11 +59,8 @@ class AuthLayout extends StatelessWidget {
                     // Em ecrã estreito não há painel da marca: o logótipo
                     // aparece em cima do formulário.
                     if (!wide) ...[
-                      const Align(
-                        alignment: Alignment.centerLeft,
-                        child: AppLogo(size: 64),
-                      ),
-                      const SizedBox(height: 24),
+                      const Center(child: AppLogo(size: 80)),
+                      const SizedBox(height: 32),
                     ],
                     // `header: true` marca isto como título para leitores de
                     // ecrã (acessibilidade).
@@ -74,7 +76,7 @@ class AuthLayout extends StatelessWidget {
             ),
           );
 
-          if (!wide) return form;
+          if (!wide) return SafeArea(child: form);
 
           // `Expanded(flex: ...)` reparte a largura em proporção: 620 para 820.
           // Largo: painel da marca (620) + formulário (820), como no Figma.

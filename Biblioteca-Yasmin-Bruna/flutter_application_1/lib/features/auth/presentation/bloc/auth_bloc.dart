@@ -92,7 +92,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthSessionState> {
       emit(_stateFor(user));
     } on AuthFailure catch (e) {
       emit(state.copyWith(isSubmitting: false, errorMessage: e.message));
-    // Qualquer outro erro (ex.: sem internet). `_` = não preciso do objeto do erro.
+      // Qualquer outro erro (ex.: sem internet). `_` = não preciso do objeto do erro.
     } catch (_) {
       emit(
         state.copyWith(isSubmitting: false, errorMessage: genericErrorMessage),

@@ -66,7 +66,10 @@ class _HomeView extends StatelessWidget {
             header: true,
             child: Text(
               'Sugestões para si',
-              style: theme.textTheme.headlineMedium,
+              // No smartphone o título é mais pequeno (Figma: 26 px).
+              style: wide
+                  ? theme.textTheme.headlineMedium
+                  : theme.textTheme.headlineSmall,
             ),
           ),
           const SizedBox(height: 4),
