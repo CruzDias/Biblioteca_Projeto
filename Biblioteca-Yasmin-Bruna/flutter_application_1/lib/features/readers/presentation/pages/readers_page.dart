@@ -34,6 +34,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_shell.dart';
+import '../../../../core/widgets/skeleton.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/reader.dart';
@@ -180,12 +181,7 @@ class _ReadersViewState extends State<_ReadersView> {
         // A carregar. Se já havia resultados anteriores, mantém-nos visíveis
         // (evita a lista "piscar" a cada pesquisa).
         if (state.readers.isEmpty) {
-          return const Center(
-            child: Padding(
-              padding: EdgeInsets.all(32),
-              child: CircularProgressIndicator(),
-            ),
-          );
+          return const _ReadersSkeleton();
         }
         return _ReadersList(readers: state.readers);
 
@@ -282,6 +278,38 @@ class _SearchField extends StatelessWidget {
       decoration: const InputDecoration(
         prefixIcon: Icon(Icons.search),
         hintText: 'Pesquisar leitor',
+      ),
+    );
+  }
+}
+
+/// Esqueleto da lista: três cartões vazios com a forma dos cartões de leitor.
+class _ReadersSkeleton extends StatelessWidget {
+  const _ReadersSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Skeleton(
+      child: Column(
+        children: [
+          for (var i = 0; i < 3; i++)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 10),
+              child: SkeletonCard(
+                padding: EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SkeletonBox(width: 140, height: 20),
+                    SizedBox(height: 8),
+                    SkeletonBox(width: 230, height: 14),
+                    SizedBox(height: 14),
+                    SkeletonBox(height: 48, radius: 12),
+                  ],
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -483,7 +511,42 @@ class ReaderDetail extends StatelessWidget {
                 ),
             ],
           ),
+        // Figma: o detalhe do leitor mostra também os empréstimos e as multas.
+        // Só ganham dados nos WP dos empréstimos e das multas.
+        const SizedBox(height: 32),
+        Text('Empréstimos', style: theme.textTheme.titleLarge),
+        const SizedBox(height: 12),
+        const _EmptyBox('Sem empréstimos ativos.'),
+        const SizedBox(height: 32),
+        Text('Multas', style: theme.textTheme.titleLarge),
+        const SizedBox(height: 12),
+        const _EmptyBox('Sem multas pendentes.'),
       ],
+    );
+  }
+}
+
+/// Cartão com uma frase, para secções ainda sem dados.
+class _EmptyBox extends StatelessWidget {
+  const _EmptyBox(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.fundoSuperficie,
+        border: Border.all(color: AppColors.bordaSuave),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.bodyLarge
+            ?.copyWith(color: AppColors.textoSecundario),
+      ),
     );
   }
 }

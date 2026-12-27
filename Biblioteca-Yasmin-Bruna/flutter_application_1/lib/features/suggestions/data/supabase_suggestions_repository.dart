@@ -9,6 +9,7 @@
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../domain/author_summary.dart';
 import '../domain/book_suggestion.dart';
 import '../domain/suggestions_repository.dart';
 
@@ -42,6 +43,26 @@ class SupabaseSuggestionsRepository implements SuggestionsRepository {
       return ordered.take(suggestionsLimit).toList();
     } on PostgrestException {
       throw const SuggestionsFailure('Não foi possível carregar as sugestões.');
+    }
+  }
+
+  @override
+  Future<List<AuthorSummary>> topAuthors() async {
+    try {
+      // `autores_livros(count)` pede só o NÚMERO de livros de cada autor.
+      final rows = await _client
+          .from('autores')
+          .select('id, nome, autores_livros(count)')
+          .limit(50);
+      final authors = rows.map(AuthorSummary.fromMap).toList();
+      // Mais livros primeiro; em empate, por nome. Ficam os 10 primeiros.
+      authors.sort((a, b) {
+        final byBooks = b.livros.compareTo(a.livros);
+        return byBooks != 0 ? byBooks : a.nome.compareTo(b.nome);
+      });
+      return authors.take(10).toList();
+    } on PostgrestException {
+      throw const SuggestionsFailure('Não foi possível carregar os autores.');
     }
   }
 }

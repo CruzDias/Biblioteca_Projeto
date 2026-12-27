@@ -20,6 +20,7 @@ class AppColors {
   static const fundoCreme = Color(0xFFFAF4EA); // fundo geral das páginas
   static const fundoSuperficie = Color(0xFFFFFCF7); // cartões e campos
   static const fundoPessego = Color(0xFFF5DDC8); // avatares e etiquetas
+  static const fundoAreia = Color(0xFFF0E4D3); // etiquetas neutras e esqueletos
   static const fundoMenu = Color(0xFF3D2B20); // menu lateral e painel da marca
   static const fundoMenuAtivo = Color(0xFF5A4030); // item de menu selecionado
 

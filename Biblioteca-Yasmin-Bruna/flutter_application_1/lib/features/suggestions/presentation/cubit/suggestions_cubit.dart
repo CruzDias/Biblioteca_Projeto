@@ -12,6 +12,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../profile/domain/profile_repository.dart';
+import '../../domain/author_summary.dart';
 import '../../domain/book_suggestion.dart';
 import '../../domain/suggestions_repository.dart';
 
@@ -22,16 +23,20 @@ class SuggestionsState extends Equatable {
     this.status = SuggestionsStatus.loading,
     this.interests = const [],
     this.books = const [],
+    this.authors = const [],
     this.message,
   });
 
   final SuggestionsStatus status;
   final List<String> interests;
   final List<BookSuggestion> books;
+
+  /// Autores da secção "Autores" do Início.
+  final List<AuthorSummary> authors;
   final String? message;
 
   @override
-  List<Object?> get props => [status, interests, books, message];
+  List<Object?> get props => [status, interests, books, authors, message];
 }
 
 class SuggestionsCubit extends Cubit<SuggestionsState> {
@@ -45,8 +50,18 @@ class SuggestionsCubit extends Cubit<SuggestionsState> {
     emit(const SuggestionsState());
     try {
       final interests = (await _profiles.load()).interesses;
+      // Os autores não dependem dos interesses; se falharem, a secção fica
+      // vazia em vez de estragar a página toda.
+      final authors = await _suggestions.topAuthors().catchError(
+        (_) => const <AuthorSummary>[],
+      );
       if (interests.isEmpty) {
-        emit(const SuggestionsState(status: SuggestionsStatus.noInterests));
+        emit(
+          SuggestionsState(
+            status: SuggestionsStatus.noInterests,
+            authors: authors,
+          ),
+        );
         return;
       }
       final books = await _suggestions.forInterests(interests);
@@ -55,6 +70,7 @@ class SuggestionsCubit extends Cubit<SuggestionsState> {
           status: SuggestionsStatus.ready,
           interests: interests,
           books: books,
+          authors: authors,
         ),
       );
     } on SuggestionsFailure catch (e) {

@@ -25,6 +25,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_shell.dart';
 import '../../../../core/widgets/labeled_field.dart';
+import '../../../../core/widgets/skeleton.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../../auth/domain/validators.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -74,7 +75,7 @@ class _ProfileView extends StatelessWidget {
       builder: (context, state) {
         switch (state.status) {
           case ProfileStatus.loading:
-            return const Center(child: CircularProgressIndicator());
+            return const _ProfileSkeleton();
           case ProfileStatus.failure:
             return Center(
               child: Column(
@@ -93,6 +94,66 @@ class _ProfileView extends StatelessWidget {
             return _ProfileForm(state: state);
         }
       },
+    );
+  }
+}
+
+/// Esqueleto do Perfil: a forma da página enquanto o perfil não chega.
+class _ProfileSkeleton extends StatelessWidget {
+  const _ProfileSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final narrow = MediaQuery.sizeOf(context).width < AppShell.wideBreakpoint;
+    final side = narrow ? 16.0 : 40.0;
+    // Um campo: etiqueta pequena em cima e a caixa por baixo.
+    const field = Padding(
+      padding: EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SkeletonBox(width: 80, height: 16),
+          SizedBox(height: 8),
+          SkeletonBox(height: 52, radius: 12),
+        ],
+      ),
+    );
+    return SingleChildScrollView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(side, 28, side, 24),
+      child: const Skeleton(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SkeletonBox(width: 110, height: 30),
+            SizedBox(height: 24),
+            Row(
+              children: [
+                SkeletonBox(width: 96, height: 96, circle: true),
+                SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SkeletonBox(width: 150, height: 24),
+                      SizedBox(height: 8),
+                      SkeletonBox(width: 100, height: 16),
+                      SizedBox(height: 12),
+                      SkeletonBox(height: 48, radius: 12),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 28),
+            SkeletonBox(width: 170, height: 26),
+            SizedBox(height: 16),
+            field,
+            field,
+            field,
+          ],
+        ),
+      ),
     );
   }
 }

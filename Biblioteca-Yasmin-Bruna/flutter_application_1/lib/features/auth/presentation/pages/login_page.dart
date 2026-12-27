@@ -163,6 +163,22 @@ class _LoginPageState extends State<LoginPage> {
                         : () => context.go('/registo'),
                     child: const Text('Criar conta'),
                   ),
+                  const SizedBox(height: 8),
+
+                  // Figma: ver o catálogo sem iniciar sessão. O catálogo ainda
+                  // não existe, por isso por agora só avisa.
+                  TextButton(
+                    onPressed: () {
+                      ScaffoldMessenger.of(context)
+                        ..hideCurrentSnackBar()
+                        ..showSnackBar(
+                          const SnackBar(
+                            content: Text('Catálogo: disponível em breve.'),
+                          ),
+                        );
+                    },
+                    child: const Text('Ver catálogo sem entrar'),
+                  ),
                 ],
               ),
             ),
