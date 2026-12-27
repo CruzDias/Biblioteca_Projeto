@@ -35,8 +35,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_shell.dart';
 import '../../../../core/widgets/skeleton.dart';
+import '../../../../core/widgets/top_bar.dart';
 import '../../../../core/widgets/user_avatar.dart';
-import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/reader.dart';
 import '../../domain/readers_repository.dart';
 import '../cubit/readers_cubit.dart';
@@ -120,7 +120,12 @@ class _ReadersViewState extends State<_ReadersView> {
           // Computador: barra do topo com a pesquisa. Smartphone (Figma): a
           // pesquisa aparece por baixo do título, mais abaixo.
           if (wide) ...[
-            _TopBar(controller: _searchController, onChanged: _onQueryChanged),
+            AppTopBar(
+              search: _SearchField(
+                controller: _searchController,
+                onChanged: _onQueryChanged,
+              ),
+            ),
             const SizedBox(height: 32),
           ],
 
@@ -214,50 +219,6 @@ class _ReadersViewState extends State<_ReadersView> {
         }
         return _ReadersList(readers: state.readers);
     }
-  }
-}
-
-/// Barra do topo: caixa de pesquisa à esquerda; nome e avatar de quem tem a
-/// sessão iniciada à direita.
-class _TopBar extends StatelessWidget {
-  const _TopBar({required this.controller, required this.onChanged});
-
-  final TextEditingController controller;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    // `context.select` lê só o utilizador do AuthBloc: a barra só é
-    // redesenhada se o utilizador mudar.
-    final user = context.select((AuthBloc bloc) => bloc.state.user);
-    final name = user == null
-        ? ''
-        : (user.nome.isEmpty ? user.email : user.nome);
-
-    return Row(
-      children: [
-        // Pesquisa com no máximo 520 px de largura.
-        Flexible(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: _SearchField(controller: controller, onChanged: onChanged),
-          ),
-        ),
-        const Spacer(),
-        if (user != null) ...[
-          Flexible(
-            child: Text(
-              name,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.labelLarge,
-            ),
-          ),
-          const SizedBox(width: 12),
-          UserAvatar(name: name),
-        ],
-      ],
-    );
   }
 }
 

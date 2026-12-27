@@ -28,6 +28,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_shell.dart';
 import '../../../../core/widgets/skeleton.dart';
+import '../../../../core/widgets/top_bar.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../profile/domain/profile_repository.dart';
@@ -64,6 +65,8 @@ class _HomeView extends StatelessWidget {
     final wide = MediaQuery.sizeOf(context).width >= AppShell.wideBreakpoint;
     final side = wide ? 40.0 : 16.0;
     final name = context.select((AuthBloc bloc) => bloc.state.user?.nome ?? '');
+    // Espaço entre secções: 32 px no computador, 24 px no smartphone.
+    final gap = SizedBox(height: wide ? 32 : 24);
 
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(side, 28, side, 40),
@@ -72,15 +75,18 @@ class _HomeView extends StatelessWidget {
       child: Align(
         alignment: Alignment.topLeft,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
+          // Figma (computador): conteúdo com 1112 px de largura no máximo.
+          constraints: const BoxConstraints(maxWidth: 1112),
           child: BlocBuilder<SuggestionsCubit, SuggestionsState>(
             builder: (context, state) {
               final loading = state.status == SuggestionsStatus.loading;
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Computador: barra com a pesquisa e o utilizador no topo.
+                  if (wide) ...[const AppTopBar(), const SizedBox(height: 32)],
                   _Greeting(name: name, wide: wide),
-                  const SizedBox(height: 24),
+                  gap,
                   if (loading)
                     const _HomeSkeleton()
                   else ...[
@@ -91,25 +97,28 @@ class _HomeView extends StatelessWidget {
                         'Não tem empréstimos ativos neste momento.',
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    gap,
                     _Section(
                       title: 'Reservas',
                       linkLabel: 'Ver todas',
                       child: const _EmptyCard('Não tem reservas.'),
                     ),
-                    const SizedBox(height: 24),
+                    gap,
                     _Section(
                       title: 'Recomendações',
                       linkLabel: 'Ver mais',
                       gap: 20,
-                      child: _Recommendations(state: state),
+                      child: _Recommendations(state: state, wide: wide),
                     ),
                     if (state.authors.isNotEmpty) ...[
-                      const SizedBox(height: 24),
+                      gap,
                       _Section(
                         title: 'Autores',
                         linkLabel: 'Ver todos',
-                        child: _AuthorsRow(authors: state.authors),
+                        child: _AuthorsRow(
+                          authors: state.authors,
+                          spacing: wide ? 30 : 16,
+                        ),
                       ),
                     ],
                   ],
@@ -289,9 +298,10 @@ class _EmptyCard extends StatelessWidget {
 // -----------------------------------------------------------------------------
 
 class _Recommendations extends StatelessWidget {
-  const _Recommendations({required this.state});
+  const _Recommendations({required this.state, required this.wide});
 
   final SuggestionsState state;
+  final bool wide;
 
   @override
   Widget build(BuildContext context) {
@@ -334,13 +344,40 @@ class _Recommendations extends StatelessWidget {
             'Volte a ver mais tarde.',
           );
         }
-        final featured = state.books.first;
-        final others = state.books.skip(1).toList();
+        // Computador (Figma): 3 destaques lado a lado e depois até 6 livros.
+        // Smartphone: 1 destaque e os outros numa lista que desliza.
+        final featuredCount = wide ? 3 : 1;
+        final featured = state.books.take(featuredCount).toList();
+        final others = state.books.skip(featuredCount).toList();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _FeaturedCard(book: featured),
-            if (others.isNotEmpty) ...[
+            if (wide)
+              // `Row` + `Expanded`: cada destaque ocupa a mesma largura. Os
+              // espaços vazios (se houver menos de 3) mantêm o tamanho.
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = 0; i < featuredCount; i++) ...[
+                    if (i > 0) const SizedBox(width: 20),
+                    Expanded(
+                      child: i < featured.length
+                          ? _FeaturedCard(book: featured[i])
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ],
+              )
+            else
+              _FeaturedCard(book: featured.first),
+            if (others.isNotEmpty && wide) ...[
+              const SizedBox(height: 20),
+              Wrap(
+                spacing: 44,
+                runSpacing: 24,
+                children: [for (final b in others.take(6)) _BookTile(book: b)],
+              ),
+            ] else if (others.isNotEmpty) ...[
               const SizedBox(height: 20),
               // Lista que se desliza para o lado (como no Figma).
               SizedBox(
@@ -510,9 +547,10 @@ class _AvailabilityTag extends StatelessWidget {
 // -----------------------------------------------------------------------------
 
 class _AuthorsRow extends StatelessWidget {
-  const _AuthorsRow({required this.authors});
+  const _AuthorsRow({required this.authors, required this.spacing});
 
   final List<AuthorSummary> authors;
+  final double spacing;
 
   @override
   Widget build(BuildContext context) {
@@ -522,7 +560,7 @@ class _AuthorsRow extends StatelessWidget {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: authors.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 16),
+        separatorBuilder: (_, _) => SizedBox(width: spacing),
         itemBuilder: (_, i) {
           final author = authors[i];
           return SizedBox(

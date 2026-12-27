@@ -26,6 +26,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_shell.dart';
 import '../../../../core/widgets/labeled_field.dart';
 import '../../../../core/widgets/skeleton.dart';
+import '../../../../core/widgets/top_bar.dart';
 import '../../../../core/widgets/user_avatar.dart';
 import '../../../auth/domain/validators.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
@@ -280,23 +281,7 @@ class _ProfileFormState extends State<_ProfileForm> {
           children: [
             // Barra do topo: nome e iniciais à direita. No smartphone (Figma)
             // não existe: a página começa logo no título.
-            if (!narrow) ...[
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Flexible(
-                    child: Text(
-                      profile.nome,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelLarge,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  UserAvatar(name: profile.nome),
-                ],
-              ),
-              const SizedBox(height: 32),
-            ],
+            if (!narrow) ...[const AppTopBar(), const SizedBox(height: 32)],
             Semantics(
               header: true,
               child: Text(
